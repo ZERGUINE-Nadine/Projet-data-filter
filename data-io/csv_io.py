@@ -26,5 +26,3 @@ def load_csv(path):
     return data
 
 
-data = load_csv("files/item_comma.csv")
-print(data)
