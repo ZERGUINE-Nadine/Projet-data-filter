@@ -31,7 +31,7 @@ def save_json(data: List[Dict[str, Any]], filepath: str) -> None:
     if not isinstance(data, list):
         raise ValueError("Les données doivent être une liste.")
 
-    Path(filepath).parent.mkdir(parents=True, exist_ok=True)
+    Path(filepath).parent.mkdir(parents=True)
 
     with open(filepath, 'w', encoding='utf-8') as file:
         json.dump(data, file, indent=2, ensure_ascii=False)
