@@ -4,7 +4,7 @@ import path
 
 
 
-def load_file_xml(path:str)->list[dict]:
+def load_xml(path:str)->list[dict]:
     """
         Convertit un fichier xml en liste de dico
         - path : chemin du fichier xml

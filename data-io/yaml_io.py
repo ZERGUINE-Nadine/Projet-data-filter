@@ -4,7 +4,7 @@ import path
 import xml_io
 
 
-def load_file_yaml(path: str) -> list[dict]:
+def load_yaml(path: str) -> list[dict]:
     """
         Convertit un fichier yaml en list de dico (+clean up des type)
         - path : chemin du fichier yaml
