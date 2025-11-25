@@ -5,6 +5,10 @@ import xml_io
 
 
 def load_file_yaml(path: str) -> list[dict]:
+    """
+        Convertit un fichier yaml en list de dico (+clean up des type)
+        - path : chemin du fichier yaml
+    """
     with open(path, 'r') as file:
         data = yaml.safe_load(file)
 
@@ -49,15 +53,23 @@ def load_file_yaml(path: str) -> list[dict]:
     return child_list_dico
     #print(child_list_dico)
 
-# -------------------------------------------------------------- #
-"""
-    Zone de test
-"""
-
-def load_file_yaml_test(path: str) -> list[dict]:
-    with open(path, 'r') as file:
-        data = yaml.safe_load(file)
-    print(data)
-""" Yaml -> list[dic] -> Xml """
-xml_io.save_list_dict_to_xml(load_file_yaml(path.path_yaml), path.file_path_xml, "Student_yaml_py_xml")
-#load_file_yaml_test(path.path_yaml)
+def save_list_dict_to_yaml(data:list[dict], path: str, filename: str):
+    """
+        Convertit une liste de dico en fichier yaml
+        - data     : list de dictionnaires
+        - path     : chemin où poser le fichier yaml
+        - filename : Nom du fichier xml en sortie
+    """
+    full_path = path + filename + ".yaml"
+    with open(full_path, "w", encoding="utf-8") as file:
+        """
+            - default_flow_style=False : mode "block" ou non (ca fait litterallement un block)
+            - sort_keys=False          : sorted ou non
+        """
+        yaml.safe_dump(
+            data,
+            file,
+            default_flow_style=False,
+            sort_keys=False,
+            allow_unicode=True,
+        )

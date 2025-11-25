@@ -2,10 +2,12 @@ import xml.etree.ElementTree as ET
 import utils_io
 import path
 
+
+
 def load_file_xml(path:str)->list[dict]:
     """
-    Transforme un fichier xml en liste de dico
-    - path : chemin du fichier xml
+        Convertit un fichier xml en liste de dico
+        - path : chemin du fichier xml
     """
     tree = ET.parse(path)
     root = tree.getroot()
@@ -33,17 +35,21 @@ def load_file_xml(path:str)->list[dict]:
 
 def save_list_dict_to_xml(data: list[dict], path:str, filename:str):
     """
-    - data           : list de dictionnaires
-    - path           : chemin où poser le fichier xml
-    - filename       : Nom du fichier xml en sortie
-    - root_tag       : nom de la balise racine
-    - child_tag      : nom des "enfant" de la racine (les colonnes (key du dico))
-    - sub_child_tage : nom par default des sub-tab des "enfants"
+        Convertit une liste de dico en fichier xml
+        - data     : list de dictionnaires
+        - path     : chemin où poser le fichier xml
+        - filename : Nom du fichier xml en sortie
     """
 
     root_tag = "root"
     child_tag = "items"
     sub_child_tage = "item"
+
+    """
+        - root_tag       : nom de la balise racine
+        - child_tag      : nom des "enfant" de la racine (les colonnes (key du dico))
+        - sub_child_tage : nom par default des sub-tab des "enfants"
+    """
 
     root = ET.Element(root_tag)
 
@@ -72,25 +78,3 @@ def save_list_dict_to_xml(data: list[dict], path:str, filename:str):
 
     tree = ET.ElementTree(root)
     tree.write(path + filename + ".xml", encoding="utf-8", xml_declaration=True)
-
-# -------------------------------------------------------------- #
-"""
-    Zone de test
-"""
-"""
-#load_student_xml(path)
-data = load_file_xml(path.path_xml)
-
-save_list_dict_to_xml(
-    data=data,
-    path=path.output_file_path_xml,
-    filename="data.xml"
-)
-"""
-
-#print(convert_to_type("5"),    type(convert_to_type("5")))
-#print(convert_to_type("-5"),   type(convert_to_type("-5")))
-#print(convert_to_type("5.5"),  type(convert_to_type("5.5")))
-#print(convert_to_type("-5.5"), type(convert_to_type("-5.5")))
-#print(convert_to_type("AA"),   type(convert_to_type("AA")))
-#print(                "5",     type("5"))
