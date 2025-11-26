@@ -16,11 +16,11 @@ def load_json(filepath: str) -> list[dict]:
         return data
 
     except FileNotFoundError:
-        print(f"[ERREUR] Fichier introuvable : {filepath}")
+        print(f"Fichier introuvable : {filepath}")
         return []
 
     except json.JSONDecodeError:
-        print(f"[ERREUR] Le fichier JSON est mal formé : {filepath}")
+        print(f" Le fichier JSON est mal formé : {filepath}")
         return []
 
 
@@ -34,7 +34,7 @@ def save_json(data: list[dict], filepath: str) -> None:
     with open(filepath, 'w', encoding='utf-8') as file:
         json.dump(data, file, indent=2, ensure_ascii=False)
 
-    print(f"[OK] Données sauvegardées dans {filepath}")
+    print(f" Données sauvegardées dans {filepath}")
 
 
 # EXEMPLE D'UTILISATION
