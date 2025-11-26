@@ -1,7 +1,6 @@
 import yaml
 import utils_io
-import path
-import xml_io
+
 
 
 def load_yaml(path: str) -> list[dict]:
@@ -52,6 +51,7 @@ def load_yaml(path: str) -> list[dict]:
 
     return child_list_dico
 
+
 def save_list_dict_to_yaml(data:list[dict], path: str, filename: str):
     """
         Convertit une liste de dico en fichier yaml
@@ -73,6 +73,3 @@ def save_list_dict_to_yaml(data:list[dict], path: str, filename: str):
             allow_unicode=True,
         )
 
-
-if __name__ == "__main__":
-  values = load_yaml(path.path_yaml)
