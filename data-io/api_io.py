@@ -1,7 +1,7 @@
-import xml_io
-import yaml_io
-#import csv_io
-#import json_io
+import xml_io   # noqa
+import yaml_io  # noqa
+import json_io  # noqa
+#import csv_io  # noqa
 
 """
 DOCUMENTATION API IO.
@@ -17,7 +17,7 @@ Pour chaque format, deux fonctions sont exposées :
          "True;true,False;false" -> bool True,False, else -> str)
 
 
-    - save_list_dict_to_<format>(data: list[dict], path: str, filename: str)
+    - save__<format>(data: list[dict], path: str, filename: str) -> <format>
     
         Prend en parametre une liste de dictionnaires (date), un endroit 
         où deposer le ficher (path) et un nom pour le fichier (filename)

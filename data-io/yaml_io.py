@@ -52,7 +52,7 @@ def load_yaml(path: str) -> list[dict]:
     return child_list_dico
 
 
-def save_list_dict_to_yaml(data:list[dict], path: str, filename: str):
+def save_yaml(data:list[dict], path: str, filename: str):
     """
         Convertit une liste de dico en fichier yaml
         - data     : list de dictionnaires

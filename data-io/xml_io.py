@@ -33,7 +33,7 @@ def load_xml(path:str)->list[dict]:
     #print(child_list_dico)
     return child_list_dico
 
-def save_list_dict_to_xml(data: list[dict], path:str, filename:str):
+def save_xml(data: list[dict], path:str, filename:str):
     """
         Convertit une liste de dico en fichier xml
         - data     : list de dictionnaires
