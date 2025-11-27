@@ -40,10 +40,10 @@ def save_json(data: list[dict], filepath: str) -> None:
 # EXEMPLE D'UTILISATION
 
 if __name__ == "__main__":
-    students = load_json("../data-sample/json/students.json")
-    items = load_json("../data-sample/json/items.json")
+    students = load_json("../data-sample/input/json/students.json")
+    items = load_json("../data-sample/input/json/items.json")
 
     print("Données chargées")
 
-    save_json(students, "../output/students_copy.json")
-    save_json(items, "../output/items_copy.json")
+    save_json(students, "../data-sample/output/json/students_copy.json")
+    save_json(items, "../data-sample/output/json/items_copy.json")
