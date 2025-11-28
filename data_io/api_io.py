@@ -1,7 +1,7 @@
-import xml_io   # noqa
-import yaml_io  # noqa
-import json_io  # noqa
-#import csv_io  # noqa
+from .xml_io import load_xml, save_xml      # noqa
+from .json_io import load_json, save_json   # noqa
+from .yaml_io import load_yaml, save_yaml   # noqa
+#from . import csv_io                       # noqa
 
 """
 DOCUMENTATION API IO.

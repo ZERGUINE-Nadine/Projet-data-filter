@@ -1,6 +1,6 @@
 import xml.etree.ElementTree as ET
-import utils_io
-import path
+from . import utils_io
+from . import path
 
 
 

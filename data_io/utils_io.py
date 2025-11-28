@@ -7,6 +7,8 @@ def convert_to_type(str_type:str):
     Convertisseur d'un type str vers son type
     - str_type : str quelconque a return dans son type
     """
+    # None ?
+    if str_type is None: return None
     # int ?
     try: return int(str_type)
     except ValueError: pass
