@@ -13,7 +13,8 @@
 - [ ] Statistiques
 - [ ] Graphiques
 - [ ] Convertions type
-- [X] Nettoyage des données a l'import
+- [X] Nettoyage des données à l'import
+- [X] Interface Graphique
 
 ---
 
@@ -33,6 +34,7 @@ Flavien :
 ```
 - xml  - in & out
 - yaml - in & out
+- Convertion Fichier
 - GUI
 ```
 

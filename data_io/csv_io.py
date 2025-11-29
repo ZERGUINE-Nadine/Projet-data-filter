@@ -25,4 +25,5 @@ def load_csv(path):
 
     return data
 
-
+def save_csv(data, path):
+    pass

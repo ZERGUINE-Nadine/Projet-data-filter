@@ -1,5 +1,5 @@
 from datetime import datetime
-from csv_io import load_csv
+import data_io.api_io as api
 
 def parse_value(value):
     if value is None:
@@ -78,6 +78,6 @@ def sort_menu(data):
     return sorted_data
 
 
-data = load_csv("../data-sample/csv/students_sc.csv")
+data = api.load_csv("../data-sample/csv/students_sc.csv")
 
 data = sort_menu(data)
