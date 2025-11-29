@@ -1,0 +1,24 @@
+- firstname: Alice
+  lastname: Martin
+  age: 21
+  apprentice: true
+  grades:
+  - 12
+  - 15
+  - 18
+- firstname: Bob
+  lastname: Durand
+  age: 23
+  apprentice: false
+  grades:
+  - 10
+  - 11
+- firstname: Chloe
+  lastname: Bernard
+  age: 19
+  apprentice: true
+  grades:
+  - 14
+  - 16
+  - 13
+  - 17

@@ -1,0 +1,16 @@
+[
+    {
+        "firstname": "Nadine",
+        "lastname": "Zerguine",
+        "age": 21,
+        "apprentice": false,
+        "grades": [14, 16, 18]
+    },
+    {
+        "firstname": "Sofia",
+        "lastname": "Keller",
+        "age": 22,
+        "apprentice": true,
+        "grades": [10, 12]
+    }
+]
