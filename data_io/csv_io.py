@@ -1,4 +1,5 @@
 import csv
+import os
 
 POSSIBLE_SEPARATORS = [';', ',', '.', '/', '!', '§', '%', '*', '$', '|', ':']
 
@@ -26,3 +27,33 @@ def load_csv(path):
     return data
 
 
+
+def save_csv(filename, data, sep=','):
+  
+    if not data:
+        print("Aucune donnée à sauvegarder.")
+        return
+    
+    folder = "../data-sample/output/csv"
+    os.makedirs(folder, exist_ok=True)   
+    
+    path = os.path.join(folder, filename)
+
+ 
+    fieldnames = list(data[0].keys())
+
+    with open(path, 'w', encoding='utf-8', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter=sep)
+        writer.writeheader()
+        writer.writerows(data)
+
+    print(f" Fichier sauvegardé dans : {path}")
+
+
+#test
+data = [
+    {"firstname": "Nina", "age": 21, "apprentice": True},
+    {"firstname": "Amine", "age": 23, "apprentice": False}
+]
+
+save_csv("output.csv", data, sep=';')
