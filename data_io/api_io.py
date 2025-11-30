@@ -17,7 +17,7 @@ Pour chaque format, deux fonctions sont exposées :
          "True;true,False;false" -> bool True,False, else -> str)
 
 
-    - save__<format>(data: list[dict], path: str, filename: str) -> <format>
+    - save_<format>(data: list[dict], path: str, filename: str) -> <format>
     
         Prend en parametre une liste de dictionnaires (date), un endroit 
         où deposer le ficher (path) et un nom pour le fichier (filename)

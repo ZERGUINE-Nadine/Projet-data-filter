@@ -4,14 +4,14 @@
 from pathlib import Path
 
 
-file_path_xml = "../data-sample/input/xml/"
-file_path_yaml = "../data-sample/input/yaml/"
+file_path_xml = "../data_sample/input/xml/"
+file_path_yaml = "../data_sample/input/yaml/"
 
 file_name_xml = "order.xml"
 file_name_yaml = "student.yaml"
 
-output_file_path_xml = "../data-sample/input/xml/"
-output_file_path_yaml = "../data-sample/input/yaml/"
+output_file_path_xml = "../data_sample/input/xml/"
+output_file_path_yaml = "../data_sample/input/yaml/"
 
 path_xml = file_path_xml + file_name_xml
 

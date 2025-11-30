@@ -1,6 +1,7 @@
 import flet as ft
 import data_io.api_io as api
 allowed_extensions = ["csv", "json", "xml", "yaml", "yml"]
+export_options     = ["csv", "json", "xml", "yaml"]
 
 def main(page: ft.Page):
     # --------------------------------------------------------------------------------------------- #
@@ -77,19 +78,21 @@ def main(page: ft.Page):
     # ------------------------------- #
     # ------------ Front ------------ #
     # ------------------------------- #
+
+    choose_file_btn = ft.ElevatedButton(
+        text="Choisir un fichier",
+        icon=ft.Icons.UPLOAD_FILE,
+        on_click=lambda e: file_picker.pick_files(
+            allow_multiple=False,
+            allowed_extensions=allowed_extensions,
+        ),
+    )
+
     files = ft.Container(
         content=ft.Column(
             [
                 ft.Text("Fichier", size=20, weight=ft.FontWeight.BOLD),
-
-                ft.ElevatedButton(
-                    text="Choisir un fichier",
-                    icon=ft.Icons.UPLOAD_FILE,
-                    on_click=lambda e: file_picker.pick_files(
-                        allow_multiple=False,
-                        allowed_extensions=allowed_extensions,
-                    ),
-                ),
+                choose_file_btn,
                 ft.Row([
                     ft.Text("Nom :", size=12),
                     file_label,
@@ -157,6 +160,59 @@ def main(page: ft.Page):
         ])
     )
 
+    # --------------------------------------------------------------- #
+    # -------------------------- Filter_lit ------------------------- #
+    # --------------------------------------------------------------- #
+
+    # ------------------------------- #
+    # ------------- Back ------------ #
+    # ------------------------------- #
+
+
+
+    # ------------------------------- #
+    # ------------ Front ------------ #
+    # ------------------------------- #
+
+    filter_list = ft.Container(
+        content=ft.Column([
+            ft.Text("Liste des filtres", size=20, weight=ft.FontWeight.BOLD),
+            ft.Button(
+                text="Sauvegarder les filtres",
+                icon=ft.Icons.FILTER_ALT,
+                expand=True,
+            ),
+        ])
+    )
+
+    # --------------------------------------------------------------- #
+    # ---------------------- Filter_preset_lit ---------------------- #
+    # --------------------------------------------------------------- #
+
+
+
+    # ------------------------------- #
+    # ------------- Back ------------ #
+    # ------------------------------- #
+
+
+
+    # ------------------------------- #
+    # ------------ Front ------------ #
+    # ------------------------------- #
+
+    filter_preset_list = ft.Container(
+        content=ft.Column([
+            ft.Text("Presets de filtres", size=20, weight=ft.FontWeight.BOLD),
+            ft.Button(
+                text="Sauvegarder les filtres",
+                icon=ft.Icons.FILTER_ALT,
+                expand=True,
+            ),
+        ])
+    )
+
+    # ------------------------------- #
     sidebar = ft.Container(
         width=300,
         padding=0,
@@ -164,6 +220,10 @@ def main(page: ft.Page):
             files,
             ft.Divider(thickness=2),
             filter,
+            ft.Divider(thickness=2),
+            filter_list,
+            ft.Divider(thickness=2),
+            filter_preset_list,
             ft.Divider(thickness=2),
         ])
     )
@@ -258,7 +318,7 @@ def main(page: ft.Page):
     )
 
     # --------------------------------------------------------------- #
-    # ----------------------- Page : Convertions -------------------- #
+    # ----------------------- Page : Conversions -------------------- #
     # --------------------------------------------------------------- #
 
     # ------------------------------- #
@@ -271,74 +331,100 @@ def main(page: ft.Page):
     # ------------ Front ------------ #
     # ------------------------------- #
 
-    # TODO : Pas fan du rendu + c'est pas encore fonctionnel
-
-    format_selector = ft.Dropdown(
+    # Dropdown format d'export
+    file_type_conversion_dropdown = ft.Dropdown(
         label="Format d'export",
-        options=[
-            ft.dropdown.Option("csv"),
-            ft.dropdown.Option("json"),
-            ft.dropdown.Option("xml"),
-            ft.dropdown.Option("yaml"),
-        ],
-        width = 150,
+        options=[ft.dropdown.Option(opt) for opt in export_options],
         border_color="#43474e",
+        dense=True,
+        width=220,
     )
 
-    # BTN
-
-    upload_btn = ft.ElevatedButton(
-        width =90,
-        height=90,
-        content=ft.Column(
-            [
-                ft.Icon(ft.Icons.UPLOAD_FILE, size=28),
-                ft.Text("Importer", size=14, weight=ft.FontWeight.BOLD),
-            ],
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            alignment=ft.MainAxisAlignment.CENTER,
-            spacing=4,
+    # Choisir un fichier
+    choose_file_btn_conversion = ft.ElevatedButton(
+        expand=True,
+        width=float("inf"),
+        on_click=lambda e: file_picker.pick_files(
+            allow_multiple=False,
+            allowed_extensions=allowed_extensions,
         ),
         style=ft.ButtonStyle(
-            padding=0,
+            padding=20,
             shape=ft.RoundedRectangleBorder(radius=8),
         ),
-        on_click=lambda e: print("Import"),
-    )
-
-    download_btn = ft.ElevatedButton(
-        width =90,
-        height=90,
         content=ft.Column(
             [
-                ft.Icon(ft.Icons.DOWNLOAD, size=28),
-                ft.Text("Exporter", size=14, weight=ft.FontWeight.BOLD),
+                ft.Icon(ft.Icons.UPLOAD_FILE, size=40),
+                ft.Text("Choisir un fichier", size=14, weight=ft.FontWeight.BOLD),
             ],
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=10,
             alignment=ft.MainAxisAlignment.CENTER,
-            spacing=4,
-        ),
-        style=ft.ButtonStyle(
-            padding=0,
-            shape=ft.RoundedRectangleBorder(radius=8),
-        ),
-        on_click=lambda e: print("Export"),
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        )
     )
 
-    page_convertions = ft.Container(
-        padding=20,
+    # Bouton Convertir
+    convert_btn = ft.FilledButton(
+        width=float("inf"),
         content=ft.Row(
             [
-                upload_btn,
-                ft.Icon(ft.Icons.ARROW_RIGHT_ALT),
-                format_selector,
-                ft.Icon(ft.Icons.ARROW_RIGHT_ALT),
-                download_btn,
+                ft.Icon(ft.Icons.SWAP_HORIZ, size=20),
+                ft.Text("Convertir le fichier", weight=ft.FontWeight.BOLD),
             ],
             alignment=ft.MainAxisAlignment.CENTER,
-            vertical_alignment=ft.CrossAxisAlignment.CENTER,
-            spacing=40,
         ),
+        style=ft.ButtonStyle(
+            padding=20,
+            shape=ft.RoundedRectangleBorder(radius=8),
+        ),
+        on_click=lambda e: print("Conversion"),  # TODO: à remplacer
+    )
+
+    page_conversions = ft.Container(
+        padding=60,
+        expand=True,
+        content=ft.Container(
+            padding=40,
+            border_radius=8,
+            border=ft.border.all(1, "#43474E"),
+            expand=True,
+            alignment=ft.alignment.center,
+            content=ft.Column(
+                [
+
+                    # Dropdown choix du type de l'export
+                    ft.Row(
+                        [
+                        file_label,
+                        file_type_conversion_dropdown
+                        ],alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                    ),
+
+                    #ft.Column([
+                    #    # Choisir un fichier
+                    #    ft.Container(
+                    #        expand=True,
+                    #        alignment=ft.alignment.center,
+                    #        content=ft.Container(
+                    #            content=choose_file_btn_conversion,
+                    #        ),
+                    #    ),
+#
+                    #    # Convertir le fichier
+                    #    ft.Container(
+                    #        content=convert_btn,
+                    #        width=float("inf"),
+                    #    ),
+                    #]),
+
+                    choose_file_btn_conversion,
+                    convert_btn
+                ],
+                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                expand=True,
+                spacing=40,
+            ),
+        )
     )
 
     # --------------------------------------------------------------- #
@@ -350,7 +436,7 @@ def main(page: ft.Page):
             ft.Tab(text="Données",      icon=ft.Icons.TABLE_CHART, content=page_donnees),
             ft.Tab(text="Statistiques", icon=ft.Icons.QUERY_STATS, content=page_statistiques),
             ft.Tab(text="Graphiques",   icon=ft.Icons.SSID_CHART,  content=page_graphique),
-            ft.Tab(text="Convertions",  icon=ft.Icons.FILE_COPY,   content=page_convertions),
+            ft.Tab(text="Conversions",  icon=ft.Icons.FILE_COPY,   content=page_conversions),
         ],
     )
 
