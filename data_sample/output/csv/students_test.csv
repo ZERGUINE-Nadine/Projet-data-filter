@@ -1,0 +1,3 @@
+firstname;lastname;age;apprentice;grades
+Alice;Dupont;21;True;[15, 18, 16, 17]
+Bob;Martin;22;False;[12, 14, 13, 15]

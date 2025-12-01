@@ -1,6 +1,7 @@
 import csv
 import os
-
+from pathlib import Path
+from data_io.json_io import load_json
 POSSIBLE_SEPARATORS = [';', ',', '.', '/', '!', '§', '%', '*', '$', '|', ':']
 
 def detect_separator(sample):
@@ -14,7 +15,7 @@ def load_csv(path):
         sample = f.read(500)
         f.seek(0)
 
-        # try automatic detection
+    
         try:
             dialect = csv.Sniffer().sniff(sample, delimiters="".join(POSSIBLE_SEPARATORS))
             sep = dialect.delimiter
@@ -26,34 +27,31 @@ def load_csv(path):
 
     return data
 
+def save_csv(data: list[dict], filepath: str) -> None:
 
-def save_csv(filename, data, sep=','):
-  
-    if not data:
-        print("Aucune donnée à sauvegarder.")
-        return
-    
-    folder = "../data-sample/output/csv"
-    os.makedirs(folder, exist_ok=True)   
-    
-    path = os.path.join(folder, filename)
+    if not isinstance(data, list):
+        raise ValueError("Les données doivent être une liste.")
 
- 
-    fieldnames = list(data[0].keys())
+    if len(data) == 0:
+        raise ValueError("Impossible de sauvegarder un CSV vide.")
 
-    with open(path, 'w', encoding='utf-8', newline='') as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter=sep)
+    Path(filepath).parent.mkdir(parents=True, exist_ok=True)
+
+    fieldnames = data[0].keys()
+
+    with open(filepath, "w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames, delimiter=";")
         writer.writeheader()
         writer.writerows(data)
 
-    print(f" Fichier sauvegardé dans : {path}")
+    print(f" Données sauvegardées dans {filepath}")
 
 
-#test
-data = [
-    {"firstname": "Nina", "age": 21, "apprentice": True},
-    {"firstname": "Amine", "age": 23, "apprentice": False}
-]
 
-save_csv("output.csv", data, sep=';')
+if __name__ == "__main__":
+    from data_io.json_io import load_json
 
+
+    students = load_json("data_sample/input/json/students.json")
+
+    save_csv(students, "data_sample/output/csv/students_test.csv")
