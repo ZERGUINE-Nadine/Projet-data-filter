@@ -33,7 +33,7 @@ def load_xml(path:str)->list[dict]:
     #print(child_list_dico)
     return child_list_dico
 
-def save_xml(data: list[dict], path:str, filename:str):
+def save_xml(data: list[dict], path:str):
     """
         Convertit une liste de dico en fichier xml
         - data     : list de dictionnaires
@@ -77,4 +77,4 @@ def save_xml(data: list[dict], path:str, filename:str):
                 field_elem.text = utils_io.convert_to_str(value)
 
     tree = ET.ElementTree(root)
-    tree.write(path + filename + ".xml", encoding="utf-8", xml_declaration=True)
+    tree.write(path + ".xml", encoding="utf-8", xml_declaration=True)

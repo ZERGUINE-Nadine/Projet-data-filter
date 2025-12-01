@@ -298,7 +298,7 @@ def main(page: ft.Page):
     # ------------------------------- #
 
     page_statistiques = ft.Container(
-        # TODO : Stats du tableau (maybe avoir un menu de stats a afficher
+        # TODO : Stats du tableau (maybe avoir un menu de stats a afficher | Nina
     )
 
     # --------------------------------------------------------------- #
@@ -313,20 +313,103 @@ def main(page: ft.Page):
     # ------------ Front ------------ #
     # ------------------------------- #
 
+    text_test = ft.Text("Texte", size=30)
+
     page_graphique = ft.Container(
-        # TODO : Proposer plusieurs types de graphique et choisir les champs a ajouter
+        text_test
+        # TODO : Proposer plusieurs types de graphique et choisir les champs a ajouter | Nadine
     )
 
     # --------------------------------------------------------------- #
     # ----------------------- Page : Conversions -------------------- #
     # --------------------------------------------------------------- #
 
+    # FilePicker pour l'export (choix du fichier de sortie)
+    def on_export_file_save(e: ft.FilePickerResultEvent):
+        nonlocal loaded_data
+
+        if not e.path:
+            return  # l'utilisateur a annulé
+
+        target_format = file_type_conversion_dropdown.value
+
+        # Sécurité : pas de données à convertir
+        if not loaded_data:
+            page.snack_bar = ft.SnackBar(ft.Text("Aucune donnée chargée à convertir."))
+            page.snack_bar.open = True
+            page.update()
+            return
+
+        match target_format:
+            case "xml":
+                api.save_xml(loaded_data, e.path)
+            case "json":
+                api.save_json(loaded_data, e.path)
+            case "yaml":
+                api.save_yaml(loaded_data, e.path)
+            case "csv":
+                api.save_csv(loaded_data, e.path)
+            case _:
+                page.snack_bar = ft.SnackBar(ft.Text("Format d'export non supporté."))
+                page.snack_bar.open = True
+                page.update()
+                return
+
+        page.snack_bar = ft.SnackBar(ft.Text(f"Fichier exporté : {e.path}"))
+        page.snack_bar.open = True
+        page.update()
+
+    export_file_picker = ft.FilePicker(on_result=on_export_file_save)
+    page.overlay.append(export_file_picker)
+
     # ------------------------------- #
     # ------------- Back ------------ #
     # ------------------------------- #
+    """
+    def conversion(e: ft.ControlEvent):
+        nonlocal loaded_data
 
+        conversion_format = file_type_conversion_dropdown.value
 
+        match conversion_format:
+            case "xml":
+                api.save_xml(loaded_data)
+            case "yaml":
+                pass
+                #conversion_data = pass
+            case "json":
+                pass
+                # conversion_data = pass
+            case "csv":
+                pass
+                # conversion_data = pass
+            case _:
+                file_to_convert_label.value += "Aucun Format Selectionné"
+    """
+    def conversion(e: ft.ControlEvent):
+        nonlocal loaded_data
 
+        if not loaded_data:
+            #mettre un "SnackBar
+            return
+
+        conversion_format = file_type_conversion_dropdown.value
+
+        if not conversion_format:
+            page.snack_bar = ft.SnackBar(ft.Text("Choisis un format d'export."))
+            page.snack_bar.open = True
+            page.update()
+            return
+
+        # Proposition de nom basé sur le fichier source
+        base_name = file_label.value.split(".")[0] if "." in file_label.value else file_label.value
+        suggested_name = f"{base_name}_export.{conversion_format}"
+
+        # Ouvre la boîte "Enregistrer sous"
+        export_file_picker.save_file(
+            file_name=suggested_name,
+            allowed_extensions=[conversion_format],
+        )
     # ------------------------------- #
     # ------------ Front ------------ #
     # ------------------------------- #
@@ -377,8 +460,10 @@ def main(page: ft.Page):
             padding=20,
             shape=ft.RoundedRectangleBorder(radius=8),
         ),
-        on_click=lambda e: print("Conversion"),  # TODO: à remplacer
+        on_click=conversion,
     )
+
+    file_to_convert_label = file_label
 
     page_conversions = ft.Container(
         padding=60,
@@ -395,7 +480,7 @@ def main(page: ft.Page):
                     # Dropdown choix du type de l'export
                     ft.Row(
                         [
-                        file_label,
+                        file_to_convert_label,
                         file_type_conversion_dropdown
                         ],alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                     ),

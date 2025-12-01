@@ -52,14 +52,14 @@ def load_yaml(path: str) -> list[dict]:
     return child_list_dico
 
 
-def save_yaml(data:list[dict], path: str, filename: str):
+def save_yaml(data:list[dict], path: str):
     """
         Convertit une liste de dico en fichier yaml
         - data     : list de dictionnaires
         - path     : chemin où poser le fichier yaml
         - filename : Nom du fichier xml en sortie
     """
-    full_path = path + filename + ".yaml"
+    full_path = path
     with open(full_path, "w", encoding="utf-8") as file:
         """
             - default_flow_style=False : mode "block" ou non (ca fait litterallement un block)

@@ -17,11 +17,10 @@ Pour chaque format, deux fonctions sont exposées :
          "True;true,False;false" -> bool True,False, else -> str)
 
 
-    - save_<format>(data: list[dict], path: str, filename: str) -> <format>
+    - save_<format>(data: list[dict], path: str) -> <format>
     
         Prend en parametre une liste de dictionnaires (date), un endroit 
-        où deposer le ficher (path) et un nom pour le fichier (filename)
-        et creer le fichier dans le format <format>
+        où deposer le ficher (path) et creer le fichier dans le format <format>
 
 Formats supportés
 -----------------
@@ -35,6 +34,6 @@ Implementation
     import data_io.api_io as api
     
     data_in  = api.load_<format>(path: str)
-    data_out = api.save_<format>(data: list[dict], path: str, filename: str)
+    data_out = api.save_<format>(data: list[dict], path: str,)
     
 """
