@@ -10,8 +10,8 @@ def compute_stats(data):
         values = [row[field] for row in data]
 
         if all(isinstance(v, bool) for v in values):
-            true_count = sum(1 for v in values if v is True)
-            false_count = sum(1 for v in values if v is False)
+            true_count = sum(v is True for v in values)
+            false_count = sum(v is False for v in values)
             total = len(values)
 
             stats[field] = {
@@ -21,28 +21,43 @@ def compute_stats(data):
             }
             continue
 
-    
         if all(isinstance(v, (int, float)) for v in values):
-            minimum = min(values)
-            maximum = max(values)
-            mean = sum(values) / len(values)
-
             stats[field] = {
                 "type": "number",
-                "min": minimum,
-                "max": maximum,
-                "mean": mean
+                "min": min(values),
+                "max": max(values),
+                "mean": sum(values) / len(values)
             }
             continue
 
         if all(isinstance(v, list) for v in values):
-            lengths = [len(v) for v in values]
 
+            if all(all(isinstance(x, (int, float)) for x in v) for v in values):
+                flat = [x for sub in values for x in sub]
+
+                stats[field] = {
+                    "type": "number_list",
+                    "min": min(flat),
+                    "max": max(flat),
+                    "mean": sum(flat) / len(flat),
+                }
+            else:
+                # listes NON numériques
+                stats[field] = {
+                    "type": "list_other",
+                    "min_length": min(len(v) for v in values),
+                    "max_length": max(len(v) for v in values),
+                    "mean_length": sum(len(v) for v in values) / len(values),
+                }
+            continue
+
+        if all(isinstance(v, str) for v in values):
             stats[field] = {
-                "type": "list",
-                "min_length": min(lengths),
-                "max_length": max(lengths),
-                "mean_length": sum(lengths) / len(lengths)
+                "type": "string",
+                "min_length": min(len(v) for v in values),
+                "max_length": max(len(v) for v in values),
+                "mean_length": sum(len(v) for v in values) / len(values),
+                "example": values[0],
             }
             continue
 
@@ -52,23 +67,3 @@ def compute_stats(data):
         }
 
     return stats
-
-
-data = [
-    {
-        "firstname": "Nina",
-        "age": 21,
-        "apprentice": True,
-        "grades": [15, 18, 19]
-    },
-    {
-        "firstname": "Amine",
-        "age": 23,
-        "apprentice": True,
-        "grades": [12, 14]
-    }
-]
-
-stats = compute_stats(data)
-from pprint import pprint
-pprint(stats)

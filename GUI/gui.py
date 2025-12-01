@@ -1,5 +1,7 @@
 import flet as ft
 import data_io.api_io as api
+from data_io.stats_data import compute_stats
+
 allowed_extensions = ["csv", "json", "xml", "yaml", "yml"]
 export_options     = ["csv", "json", "xml", "yaml"]
 
@@ -57,12 +59,17 @@ def main(page: ft.Page):
                 case "json":
                     loaded_data = api.load_json(file_path)
                 case "csv":
-                    loaded_data = []
+                    loaded_data = api.load_csv(file_path)
                 case _:
                     file_label.value = "Format non supporté"
                     loaded_data = []
-            # Wrapper pour scroll H qui sera contenu le wrapper pour les scroll V
             data_table.controls = [make_table(loaded_data)]
+            if loaded_data:
+                stats = compute_stats(loaded_data)
+                stats_container.controls = [make_stats_view(stats)]
+            else:
+                stats_container.controls = [ft.Text("Aucune donnée")]
+
         else:
             file_label.value = "Aucun fichier sélectionné"
             loaded_data = []
@@ -285,20 +292,55 @@ def main(page: ft.Page):
         ],scroll=ft.ScrollMode.ALWAYS,),
     )
 
-    # --------------------------------------------------------------- #
-    # ----------------------- Page : Statistiques ------------------- #
-    # --------------------------------------------------------------- #
+    def make_stats_view(stats: dict) -> ft.Control:
 
-    # ------------------------------- #
-    # ------------- Back ------------ #
-    # ------------------------------- #
+        if not stats:
+            return ft.Text("Aucune statistique à afficher")
 
-    # ------------------------------- #
-    # ------------ Front ------------ #
-    # ------------------------------- #
+        rows = []
+
+        for field, info in stats.items():
+            rows.append(ft.Text(f"• {field}", size=16, weight=ft.FontWeight.BOLD))
+
+            match info["type"]:
+
+                case "number":
+                    rows.append(ft.Text(f"  - Min : {info['min']}"))
+                    rows.append(ft.Text(f"  - Max : {info['max']}"))
+                    rows.append(ft.Text(f"  - Moyenne : {round(info['mean'], 2)}"))
+
+                case "number_list":
+                    rows.append(ft.Text(f"  - Min : {info['min']}"))
+                    rows.append(ft.Text(f"  - Max : {info['max']}"))
+                    rows.append(ft.Text(f"  - Moyenne : {round(info['mean'], 2)}"))
+
+                case "list_other":
+                    rows.append(ft.Text(f"  - Taille min : {info['min_length']}"))
+                    rows.append(ft.Text(f"  - Taille max : {info['max_length']}"))
+                    rows.append(ft.Text(f"  - Taille moyenne : {round(info['mean_length'], 2)}"))
+
+                case "string":
+                    rows.append(ft.Text(f"  - Longueur min : {info['min_length']}"))
+                    rows.append(ft.Text(f"  - Longueur max : {info['max_length']}"))
+                    rows.append(ft.Text(f"  - Longueur moyenne : {round(info['mean_length'], 2)}"))
+                    rows.append(ft.Text(f"  - Exemple : {info['example']}"))
+
+                case "boolean":
+                    rows.append(ft.Text(f"  - % True : {round(info['true_percent'], 2)}%"))
+                    rows.append(ft.Text(f"  - % False : {round(info['false_percent'], 2)}%"))
+
+                case _:
+                    rows.append(ft.Text(f"  - Exemple : {info['example']}"))
+
+            rows.append(ft.Divider())
+
+        return ft.Column(rows, scroll=ft.ScrollMode.ALWAYS)
+
+    stats_container = ft.Column([], scroll=ft.ScrollMode.ALWAYS)
 
     page_statistiques = ft.Container(
-        # TODO : Stats du tableau (maybe avoir un menu de stats a afficher
+        padding=20,
+        content=stats_container,
     )
 
     # --------------------------------------------------------------- #
