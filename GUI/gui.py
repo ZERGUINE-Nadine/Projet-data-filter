@@ -3,6 +3,18 @@ import data_io.api_io as api
 allowed_extensions = ["csv", "json", "xml", "yaml", "yml"]
 export_options     = ["csv", "json", "xml", "yaml"]
 
+# ----------- Couleurs ---------- #
+text_white_color = "#E1E2E8"
+
+border_color = "#43474e"
+
+btn_dark_blue_bg_color = "#191C20"
+btn_dark_blue_txt_color = "#A0CAFD"
+
+btn_light_blue_bg_color = "#A0CAFD"
+btn_light_blue_txt_color = "#A0CAFD"
+# ------------------------------- #
+
 def main(page: ft.Page):
     # --------------------------------------------------------------------------------------------- #
     # ---------------------------------------- Base Config ---------------------------------------- #
@@ -68,6 +80,15 @@ def main(page: ft.Page):
             loaded_data = []
             data_table.controls = [make_table(loaded_data)]
 
+        # Remplir le dropdwon "champ" avec les entetes (key du premier dico (loaded_data[0].key))
+        if loaded_data:
+            cols = list(loaded_data[0].keys())
+            field_dropdown.options = [ft.dropdown.Option(col) for col in cols]
+        else:
+            field_dropdown.options = []
+
+        field_dropdown.value = None  # on reset la sélection
+
         tab_title.value = file_label.value.split(".")[0]
 
         page.update()
@@ -116,6 +137,31 @@ def main(page: ft.Page):
     # ------------ Front ------------ #
     # ------------------------------- #
 
+    field_dropdown = ft.Dropdown(
+        label="Champ",
+        options=[],
+        border_color=border_color,
+        dense=True,
+        expand=6, #60% L
+    )
+
+    operator_dropdown = ft.Dropdown(
+        # Opérateur, mais faut que ca rentre proprement dans l'ui
+        label="Op",
+        #text_style=ft.TextStyle(size=10),
+        options=[
+            ft.dropdown.Option("="),
+            ft.dropdown.Option("<"),
+            ft.dropdown.Option(">"),
+            ft.dropdown.Option(text="≤", key="<="),
+            ft.dropdown.Option(text="≥", key=">="),
+            ft.dropdown.Option(text="≠", key="!="),
+        ],
+        border_color=border_color,
+        dense=True,
+        expand=4, #40% L
+    )
+
     filter = ft.Container(
         content=ft.Column([
             ft.Row([
@@ -127,33 +173,12 @@ def main(page: ft.Page):
 
             ], ft.MainAxisAlignment.SPACE_BETWEEN,),
             ft.Row([
-                ft.Dropdown(
-                    label="Champ",
-                    options=[],
-                    border_color="#43474e",
-                    dense=True,
-                    expand=6, #60% L
-                ),
-                ft.Dropdown(
-                    # Opérateur, mais faut que ca rentre proprement dans l'ui
-                    label="Op",
-                    #text_style=ft.TextStyle(size=10),
-                    options=[
-                        ft.dropdown.Option("="),
-                        ft.dropdown.Option("<"),
-                        ft.dropdown.Option(">"),
-                        ft.dropdown.Option("≤"),
-                        ft.dropdown.Option("≥"),
-                        ft.dropdown.Option("≠"),
-                    ],
-                    border_color="#43474e",
-                    dense=True,
-                    expand=4, #40% L
-                ),
+                field_dropdown,
+                operator_dropdown,
             ]),
             ft.TextField(
                 label="Valeur",
-                border_color="#43474e",
+                border_color=border_color,
                 expand=True,
                 dense=True,
             )
@@ -167,8 +192,6 @@ def main(page: ft.Page):
     # ------------------------------- #
     # ------------- Back ------------ #
     # ------------------------------- #
-
-
 
     # ------------------------------- #
     # ------------ Front ------------ #
@@ -189,13 +212,9 @@ def main(page: ft.Page):
     # ---------------------- Filter_preset_lit ---------------------- #
     # --------------------------------------------------------------- #
 
-
-
     # ------------------------------- #
     # ------------- Back ------------ #
     # ------------------------------- #
-
-
 
     # ------------------------------- #
     # ------------ Front ------------ #
@@ -324,19 +343,26 @@ def main(page: ft.Page):
     # ----------------------- Page : Conversions -------------------- #
     # --------------------------------------------------------------- #
 
-    # FilePicker pour l'export (choix du fichier de sortie)
+    # FilePicker pour l'export (choix du fichier de sortie) (tweakage de l'autre ilePicker)
     def on_export_file_save(e: ft.FilePickerResultEvent):
         nonlocal loaded_data
 
         if not e.path:
-            return  # l'utilisateur a annulé
+            return  # User annule le save-as
 
         target_format = file_type_conversion_dropdown.value
 
-        # Sécurité : pas de données à convertir
+        # Verif si le fichier chargé a quelque chose
         if not loaded_data:
-            page.snack_bar = ft.SnackBar(ft.Text("Aucune donnée chargée à convertir."))
-            page.snack_bar.open = True
+            page.open(ft.SnackBar(
+                bgcolor=btn_dark_blue_bg_color,
+                content=ft.Row(
+                    [
+                        ft.Text(
+                            "Aucune donnée chargée à convertir.",
+                            color=btn_dark_blue_txt_color,),
+                    ],alignment=ft.MainAxisAlignment.END,),
+            ))
             page.update()
             return
 
@@ -350,8 +376,15 @@ def main(page: ft.Page):
             case "csv":
                 api.save_csv(loaded_data, e.path)
             case _:
-                page.snack_bar = ft.SnackBar(ft.Text("Format d'export non supporté."))
-                page.snack_bar.open = True
+                page.open(ft.SnackBar(
+                    bgcolor=btn_dark_blue_bg_color,
+                    content=ft.Row(
+                        [
+                            ft.Text(
+                                "Ç̴̭͙̦͉̍̄̑͆̔̕̕͠'̷̢̼̩̘͈͔̹̦̿͊͌͜͜e̶̖͐͛̍̃͒͆̆̽͝s̷̢͕̺͇̻̅̀̕͠t̵̛̛̼̤̼̺̫͗̆̂̈́̃͋͊͜ ̸̗̣̱̬̝͉̐͐̈́ͅf̷̤̞̤̟͓͓͖̳̓̐ͅą̸͇̰̙̪͍̫̆̽̂ͅí̴̟͎͈̯̮̫̦̩̦̽̔̏͋͑͘̚ẗ̵̘ ̴͖̝̺͙͎̩͉̬̳͊͆͆̊͑̈́̀̀̎ȩ̶̦͕͔̻̀̄̔͊̈́̄͠x̵̛̫̱̰̘̦̦̲̤͂̐̆͝p̴̡̈́̐̑͑̈̕r̷̙͈̗̼̗̝̼̓͊͝͝ͅẻ̴̢͖͕͈̟̭̪̔̊̓͠s̴̡͔̖͒̊̊͊̽̈́͒̽̓̀.",
+                                color=btn_dark_blue_txt_color, ),
+                        ], alignment=ft.MainAxisAlignment.END, ),
+                ))
                 page.update()
                 return
 
@@ -365,51 +398,48 @@ def main(page: ft.Page):
     # ------------------------------- #
     # ------------- Back ------------ #
     # ------------------------------- #
-    """
-    def conversion(e: ft.ControlEvent):
-        nonlocal loaded_data
 
-        conversion_format = file_type_conversion_dropdown.value
-
-        match conversion_format:
-            case "xml":
-                api.save_xml(loaded_data)
-            case "yaml":
-                pass
-                #conversion_data = pass
-            case "json":
-                pass
-                # conversion_data = pass
-            case "csv":
-                pass
-                # conversion_data = pass
-            case _:
-                file_to_convert_label.value += "Aucun Format Selectionné"
-    """
     def conversion(e: ft.ControlEvent):
         nonlocal loaded_data
 
         if not loaded_data:
-            #mettre un "SnackBar
+            page.open(ft.SnackBar(
+                bgcolor=btn_dark_blue_bg_color,
+                content=ft.Row(
+                    [
+                        ft.Text(
+                            "Aucune donnée à convertir.",
+                            color=btn_dark_blue_txt_color,),
+                    ],alignment=ft.MainAxisAlignment.END,),
+            ))
+            page.update()
             return
 
         conversion_format = file_type_conversion_dropdown.value
 
         if not conversion_format:
-            page.snack_bar = ft.SnackBar(ft.Text("Choisis un format d'export."))
-            page.snack_bar.open = True
+            page.open(ft.SnackBar(
+                bgcolor=btn_dark_blue_bg_color,
+                content=ft.Row(
+                    [
+                        ft.Text(
+                            "Aucun format d'export selectionné.",
+                            color=btn_dark_blue_txt_color,),
+                    ],alignment=ft.MainAxisAlignment.END,),
+            ))
             page.update()
             return
 
-        # Proposition de nom basé sur le fichier source
+        # Nom du fichier par default
         base_name = file_label.value.split(".")[0] if "." in file_label.value else file_label.value
         suggested_name = f"{base_name}_export.{conversion_format}"
 
-        # Ouvre la boîte "Enregistrer sous"
+        # Ouvre la fenetre "Enregistrer sous"
         export_file_picker.save_file(
             file_name=suggested_name,
             allowed_extensions=[conversion_format],
         )
+
     # ------------------------------- #
     # ------------ Front ------------ #
     # ------------------------------- #
@@ -418,7 +448,7 @@ def main(page: ft.Page):
     file_type_conversion_dropdown = ft.Dropdown(
         label="Format d'export",
         options=[ft.dropdown.Option(opt) for opt in export_options],
-        border_color="#43474e",
+        border_color=border_color,
         dense=True,
         width=220,
     )
@@ -471,7 +501,7 @@ def main(page: ft.Page):
         content=ft.Container(
             padding=40,
             border_radius=8,
-            border=ft.border.all(1, "#43474E"),
+            border=ft.border.all(1, border_color),
             expand=True,
             alignment=ft.alignment.center,
             content=ft.Column(
@@ -484,24 +514,6 @@ def main(page: ft.Page):
                         file_type_conversion_dropdown
                         ],alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                     ),
-
-                    #ft.Column([
-                    #    # Choisir un fichier
-                    #    ft.Container(
-                    #        expand=True,
-                    #        alignment=ft.alignment.center,
-                    #        content=ft.Container(
-                    #            content=choose_file_btn_conversion,
-                    #        ),
-                    #    ),
-#
-                    #    # Convertir le fichier
-                    #    ft.Container(
-                    #        content=convert_btn,
-                    #        width=float("inf"),
-                    #    ),
-                    #]),
-
                     choose_file_btn_conversion,
                     convert_btn
                 ],
