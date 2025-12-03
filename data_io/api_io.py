@@ -1,7 +1,7 @@
-import xml_io
-import yaml_io
-#import csv_io
-#import json_io
+from .xml_io  import load_xml,  save_xml    # noqa
+from .json_io import load_json, save_json   # noqa
+from .yaml_io import load_yaml, save_yaml   # noqa
+from .csv_io  import load_csv,  save_csv    # noqa
 
 """
 DOCUMENTATION API IO.
@@ -17,7 +17,7 @@ Pour chaque format, deux fonctions sont exposées :
          "True;true,False;false" -> bool True,False, else -> str)
 
 
-    - save_list_dict_to_<format>(data: list[dict], path: str, filename: str)
+    - save_<format>(data: list[dict], path: str, filename: str) -> <format>
     
         Prend en parametre une liste de dictionnaires (date), un endroit 
         où deposer le ficher (path) et un nom pour le fichier (filename)
@@ -32,9 +32,9 @@ Formats supportés
 
 Implementation
 --------------
-    import api_io
+    import data_io.api_io as api
     
-    api_io.load_<format>(path: str) -> list[dict]:
-    api_io.save_list_dict_to_<format>(data: list[dict], path: str, filename: str):
+    data_in  = api.load_<format>(path: str)
+    data_out = api.save_<format>(data: list[dict], path: str, filename: str)
     
 """
