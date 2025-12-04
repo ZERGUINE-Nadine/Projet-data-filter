@@ -1,5 +1,9 @@
 import flet as ft
+from flet.core.types import MainAxisAlignment
+
 import data_io.api_io as api
+from data_filter.filter import *
+
 allowed_extensions = ["csv", "json", "xml", "yaml", "yml"]
 export_options     = ["csv", "json", "xml", "yaml"]
 
@@ -42,10 +46,13 @@ def main(page: ft.Page):
 
     # Nom fichier
     file_label = ft.Text("Aucun fichier sélectionné", size=12,)
+    file_label_conversion = ft.Text("Aucun fichier sélectionné", size=20,)
     # Titre table
     tab_title = ft.Text("Aucun fichier sélectionné", size=18, weight=ft.FontWeight.BOLD)
     # Données chargées
     loaded_data: list[dict] = []
+    # Données actuellement utilisé et montré (pour filtre)
+    current_data: list[dict] = []
 
     #data_table = ft.DataTable(columns=[], rows=[])
     data_table = ft.Row(
@@ -54,11 +61,12 @@ def main(page: ft.Page):
     )
 
     def on_file_selected(e: ft.FilePickerResultEvent):
-        nonlocal loaded_data
+        nonlocal loaded_data, current_data
 
         if e.files:
             file_path = e.files[0].path
             file_label.value = file_path.split("\\")[-1]
+            file_label_conversion.value = file_path.split("\\")[-1]
             file_format = file_label.value.split(".")[-1].lower()
 
             match file_format:
@@ -73,11 +81,13 @@ def main(page: ft.Page):
                 case _:
                     file_label.value = "Format non supporté"
                     loaded_data = []
-            # Wrapper pour scroll H qui sera contenu le wrapper pour les scroll V
-            data_table.controls = [make_table(loaded_data)]
+
+            current_data = loaded_data
+            data_table.controls = [make_table(current_data)]
         else:
             file_label.value = "Aucun fichier sélectionné"
             loaded_data = []
+            current_data = []
             data_table.controls = [make_table(loaded_data)]
 
         # Remplir le dropdwon "champ" avec les entetes (key du premier dico (loaded_data[0].key))
@@ -131,7 +141,144 @@ def main(page: ft.Page):
     # ------------- Back ------------ #
     # ------------------------------- #
 
-    # TODO : LE BACK MDR LOGIQUE
+    def apply_filter(e: ft.ControlEvent):
+        nonlocal loaded_data, current_data, active_filters
+
+        # Pas de data ?
+        if not loaded_data:
+            page.snack_bar = ft.SnackBar(ft.Text("Aucune donnée chargée à filtrer."))
+            page.snack_bar.open = True
+            page.update()
+            return
+
+        field = field_dropdown.value
+        op = operator_dropdown.value
+        raw_value = value_field.value
+
+        # Champs de filtre vide ?
+        if not field or not op or raw_value == "":
+            page.snack_bar = ft.SnackBar(ft.Text("Champ, opérateur ou valeur manquants."))
+            page.snack_bar.open = True
+            page.update()
+            return
+
+        # Nettoyage (sensé etre nettoyé dans le io, mais pas fais pour csv et json)
+        first_value = loaded_data[0].get(field)
+
+        # Bool ?
+        if isinstance(first_value, bool):
+            txt = raw_value.strip().lower()
+            if txt in ("True","true", "vrai", "yes", "oui", "1"):
+                value = True
+            elif txt in ("True","false", "faux", "no", "non", "0"):
+                value = False
+            else:
+                page.snack_bar = ft.SnackBar(ft.Text("Pas un Bool"))
+                page.snack_bar.open = True
+                page.update()
+                return
+
+        # Num ? puis Text ?
+        else:
+            # Tentative de conversion numérique, sinon string
+            value: object = raw_value
+            try:
+                if "." in raw_value:
+                    value = float(raw_value)
+                else:
+                    value = int(raw_value)
+            except ValueError:
+                # pas un nombre → on laisse en string
+                value = raw_value
+
+        # Ajouter filtre a liste de fitre
+        active_filters.append({
+            "field": field,
+            "op": op,
+            "value": value,
+            "raw_value": raw_value,  # pour l’affichage
+        })
+
+        # Refresh de current data avec tout les filtres de active filter
+        current_data = loaded_data
+        for filter in active_filters:
+            try:
+                current_data = filter_field(
+                    current_data,
+                    filter["field"],
+                    filter["op"],
+                    filter["value"],
+                )
+            except Exception as ex:
+                page.snack_bar = ft.SnackBar(ft.Text(f"Erreur filtre {filter['field']} {filter['op']} {filter['raw_value']} : {ex}"))
+                page.snack_bar.open = True
+                page.update()
+                return
+
+        # Refresh affichage tab
+        data_table.controls = [make_table(current_data)]
+
+        # Refresh affichage liste filtres (filters_view)
+        index = len(active_filters) - 1  # index du filtre ajouté
+
+        filters_view.controls.append(
+            ft.Row(
+                [
+                    ft.IconButton(
+                        icon=ft.Icons.DELETE,
+                        icon_size=18,
+                        icon_color="#ff6b6b",
+                        on_click=lambda e, i=index: remove_filter(i)
+                    ),
+                    ft.Text(f"{field} {op} {raw_value}", size=12),
+                ],
+                #alignment=ft.MainAxisAlignment.SPACE_BETWEEN
+            )
+        )
+
+        page.update()
+
+    def update_operator_options():
+        nonlocal current_data
+
+        first_value = loaded_data[0][field_dropdown.value]
+        print(first_value)
+
+        # Si aucun champ sélectionné -> Rien dans le dropdown OP
+        if not field_dropdown.value:
+            operator_dropdown.value = None
+            page.update()
+            return
+        # Sinon
+        else :
+            # Si Bool
+            if isinstance(first_value, bool) :
+                operator_dropdown.options = [
+                    ft.dropdown.Option(text="Est", key="=="),
+                    ft.dropdown.Option(text="N'est pas", key="!="),
+                ]
+            # Si Reel
+            elif isinstance(first_value, (int, float)):
+                operator_dropdown.options = [
+                    ft.dropdown.Option(text="=", key="=="),
+                    ft.dropdown.Option("<"),
+                    ft.dropdown.Option(">"),
+                    ft.dropdown.Option(text="≤", key="<="),
+                    ft.dropdown.Option(text="≥", key=">="),
+                    ft.dropdown.Option(text="≠", key="!="),
+                ]
+            # Sinon texte
+            elif isinstance(first_value, str):
+                operator_dropdown.options = [
+                    ft.dropdown.Option(text="Contient", key="contains"),
+                    ft.dropdown.Option(text="Commence par", key="startswith"),
+                    ft.dropdown.Option(text="Finit par", key="endswith"),
+                    ft.dropdown.Option(text="Est", key="=="),
+                    ft.dropdown.Option(text="N'est pas", key="!="),
+                ]
+
+        operator_dropdown.value = None
+        page.update()
 
     # ------------------------------- #
     # ------------ Front ------------ #
@@ -143,23 +290,24 @@ def main(page: ft.Page):
         border_color=border_color,
         dense=True,
         expand=6, #60% L
+        on_change=lambda e: update_operator_options(),
     )
 
     operator_dropdown = ft.Dropdown(
         # Opérateur, mais faut que ca rentre proprement dans l'ui
         label="Op",
         #text_style=ft.TextStyle(size=10),
-        options=[
-            ft.dropdown.Option("="),
-            ft.dropdown.Option("<"),
-            ft.dropdown.Option(">"),
-            ft.dropdown.Option(text="≤", key="<="),
-            ft.dropdown.Option(text="≥", key=">="),
-            ft.dropdown.Option(text="≠", key="!="),
-        ],
+        options=[],
         border_color=border_color,
         dense=True,
         expand=4, #40% L
+    )
+
+    value_field = ft.TextField(
+        label="Valeur",
+        border_color=border_color,
+        expand=True,
+        dense=True,
     )
 
     filter = ft.Container(
@@ -168,7 +316,8 @@ def main(page: ft.Page):
                 ft.Text("Créer un filtre", size=20, weight=ft.FontWeight.BOLD),
                 ft.Button(
                     text="Ajouter le filtre",
-                    icon=ft.Icons.FILTER_ALT,
+                    icon=ft.Icons.FILTER_ALT_OUTLINED,
+                    on_click=apply_filter,
                 ),
 
             ], ft.MainAxisAlignment.SPACE_BETWEEN,),
@@ -176,12 +325,7 @@ def main(page: ft.Page):
                 field_dropdown,
                 operator_dropdown,
             ]),
-            ft.TextField(
-                label="Valeur",
-                border_color=border_color,
-                expand=True,
-                dense=True,
-            )
+            value_field
         ])
     )
 
@@ -189,22 +333,78 @@ def main(page: ft.Page):
     # -------------------------- Filter_lit ------------------------- #
     # --------------------------------------------------------------- #
 
+    active_filters: list[dict] = []
+
     # ------------------------------- #
     # ------------- Back ------------ #
     # ------------------------------- #
+
+    def reset_filters(e: ft.ControlEvent):
+        nonlocal current_data, active_filters
+
+        if not loaded_data:
+            page.snack_bar = ft.SnackBar(ft.Text("Aucune donnée à réinitialiser."))
+            page.snack_bar.open = True
+            page.update()
+            return
+
+
+        active_filters = []
+        filters_view.controls.clear()
+        current_data = loaded_data
+        data_table.controls = [make_table(current_data)]
+        page.update()
+
+    def refresh_filters():
+        nonlocal current_data, loaded_data, active_filters
+
+        current_data = loaded_data
+        for filter in active_filters:
+            current_data = filter_field(current_data, filter["field"], filter["op"], filter["value"])
+
+        data_table.controls = [make_table(current_data)]
+
+    def remove_filter(index: int):
+        nonlocal active_filters
+
+        active_filters.pop(index)
+        filters_view.controls.pop(index)
+
+        refresh_filters()
+
+        page.update()
 
     # ------------------------------- #
     # ------------ Front ------------ #
     # ------------------------------- #
 
+    btn_reset_filters = ft.Button(
+        text="Reinitialiser",
+        icon=ft.Icons.FILTER_ALT_OFF_OUTLINED,
+        on_click=reset_filters,
+    )
+
+    btn_save_filter_list = ft.Button(
+        text="Sauvegarder les filtres",
+        icon=ft.Icons.FILTER_ALT_OUTLINED,
+        expand=True,
+    )
+
+    filters_view = ft.Column(
+        controls=[],
+        spacing=5,
+    )
+
     filter_list = ft.Container(
         content=ft.Column([
-            ft.Text("Liste des filtres", size=20, weight=ft.FontWeight.BOLD),
-            ft.Button(
-                text="Sauvegarder les filtres",
-                icon=ft.Icons.FILTER_ALT,
-                expand=True,
-            ),
+            ft.Row([
+                ft.Text("Liste des filtres", size=20, weight=ft.FontWeight.BOLD),
+                btn_reset_filters
+            ], ft.MainAxisAlignment.SPACE_BETWEEN),
+
+            btn_save_filter_list,
+
+            filters_view
         ])
     )
 
@@ -225,7 +425,7 @@ def main(page: ft.Page):
             ft.Text("Presets de filtres", size=20, weight=ft.FontWeight.BOLD),
             ft.Button(
                 text="Sauvegarder les filtres",
-                icon=ft.Icons.FILTER_ALT,
+                icon=ft.Icons.FILTER_ALT_OUTLINED,
                 expand=True,
             ),
         ])
@@ -493,8 +693,6 @@ def main(page: ft.Page):
         on_click=conversion,
     )
 
-    file_to_convert_label = file_label
-
     page_conversions = ft.Container(
         padding=60,
         expand=True,
@@ -510,7 +708,7 @@ def main(page: ft.Page):
                     # Dropdown choix du type de l'export
                     ft.Row(
                         [
-                        file_to_convert_label,
+                        file_label_conversion,
                         file_type_conversion_dropdown
                         ],alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                     ),
