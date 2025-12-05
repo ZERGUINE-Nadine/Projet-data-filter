@@ -28,5 +28,11 @@ class AppState:
         scroll=ft.ScrollMode.ALWAYS,
     )
 
+    # Conteneur de Stats
+    stats_container: ft.Column = ft.Column(
+        controls=[],
+        scroll=ft.ScrollMode.ALWAYS,
+    )
+
     # FilePicker principal
     file_picker: Optional[ft.FilePicker] = None

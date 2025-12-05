@@ -6,6 +6,7 @@ from data_io.io.csv_io  import load_csv,  save_csv  # noqa
 # Filter & Sort
 from data_io.mp.data_sort   import *                # noqa
 from data_io.mp.data_filter import *                # noqa
+from data_io.mp.data_stats  import *                # noqa
 
 """
 DOCUMENTATION API IO.

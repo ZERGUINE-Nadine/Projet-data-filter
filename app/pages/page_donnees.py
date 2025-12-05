@@ -2,6 +2,7 @@ import flet as ft
 import data_io.api_io as api
 
 from app.app_state import AppState
+from app.pages.page_statistiques import make_stats_view
 
 """
     sidebar + filtres + onglet “Données”
@@ -62,6 +63,8 @@ def build_sidebar_and_page_donnees(
     tab_title = state.tab_title
     data_table = state.data_table
 
+    stats_container = state.stats_container
+
     # --------------------------------------------------------------- #
     # ---------------------------- File ----------------------------- #
     # --------------------------------------------------------------- #
@@ -85,13 +88,18 @@ def build_sidebar_and_page_donnees(
                 case "json":
                     state.loaded_data = api.load_json(file_path)
                 case "csv":
-                    state.loaded_data = []
+                    state.loaded_data = api.load_csv(file_path)
                 case _:
                     file_label.value = "Format non supporté"
                     state.loaded_data = []
 
             state.current_data = state.loaded_data
             data_table.controls = [make_table(state.current_data)]
+            if state.loaded_data:
+                stats = api.compute_stats(state.loaded_data)
+                stats_container.controls = [make_stats_view(stats)]
+            else:
+                stats_container.controls = [ft.Text("Aucune donnée")]
         else:
             file_label.value = "Aucun fichier sélectionné"
             state.loaded_data = []
@@ -114,6 +122,8 @@ def build_sidebar_and_page_donnees(
     file_picker = ft.FilePicker(on_result=on_file_selected)
     page.overlay.append(file_picker)
     state.file_picker = file_picker
+
+
 
     # ------------------------------- #
     # ------------ Front ------------ #

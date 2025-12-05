@@ -1,4 +1,5 @@
 import csv
+from pathlib import Path
 
 POSSIBLE_SEPARATORS = [';', ',', '.', '/', '!', '§', '%', '*', '$', '|', ':']
 
@@ -25,5 +26,21 @@ def load_csv(path):
 
     return data
 
-def save_csv(data, path):
-    pass
+def save_csv(data: list[dict], filepath: str) -> None:
+
+    if not isinstance(data, list):
+        raise ValueError("Les données doivent être une liste.")
+
+    if len(data) == 0:
+        raise ValueError("Impossible de sauvegarder un CSV vide.")
+
+    Path(filepath).parent.mkdir(parents=True, exist_ok=True)
+
+    fieldnames = data[0].keys()
+
+    with open(filepath, "w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames, delimiter=";")
+        writer.writeheader()
+        writer.writerows(data)
+
+    #print(f" Données sauvegardées dans {filepath}")
