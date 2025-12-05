@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<students>
+    <student>
+        <firstname>Alice</firstname>
+        <lastname>Martin</lastname>
+        <age>21</age>
+        <apprentice>true</apprentice>
+        <grades>
+            <grade>12</grade>
+            <grade>15</grade>
+            <grade>18</grade>
+        </grades>
+    </student>
+
+    <student>
+        <firstname>Bob</firstname>
+        <lastname>Durand</lastname>
+        <age>23</age>
+        <apprentice>false</apprentice>
+        <grades>
+            <grade>10</grade>
+            <grade>11</grade>
+        </grades>
+    </student>
+
+    <student>
+        <firstname>Chloe</firstname>
+        <lastname>Bernard</lastname>
+        <age>19</age>
+        <apprentice>true</apprentice>
+        <grades>
+            <grade>14</grade>
+            <grade>16</grade>
+            <grade>13</grade>
+            <grade>17</grade>
+        </grades>
+    </student>
+</students>
