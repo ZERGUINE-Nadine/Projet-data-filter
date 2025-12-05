@@ -9,10 +9,10 @@
 
 ### Fonctionnalités :
 - [X] Tris
-- [ ] Filtres
-- [ ] Statistiques
+- [X] Filtres
+- [X] Statistiques
 - [ ] Graphiques
-- [ ] Convertions type
+- [X] Convertions type
 - [X] Nettoyage des données à l'import
 - [X] Interface Graphique
 
@@ -24,11 +24,13 @@ Nadine :
 ```
 - json - in & out
 - Filtres
+- Graphiques
 ```
 Thinina :
 ```
 - csv - in & out
 - Tri
+- Statistiques
 ```
 Flavien : 
 ```
@@ -36,6 +38,7 @@ Flavien :
 - yaml - in & out
 - Convertion Fichier
 - GUI
+- Filtres
 ```
 
 ---

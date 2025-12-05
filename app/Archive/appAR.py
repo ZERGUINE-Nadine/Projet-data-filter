@@ -1,8 +1,5 @@
 import flet as ft
-from flet.core.types import MainAxisAlignment
-
 import data_io.api_io as api
-from data_filter.filter import *
 
 allowed_extensions = ["csv", "json", "xml", "yaml", "yml"]
 export_options     = ["csv", "json", "xml", "yaml"]
@@ -162,7 +159,7 @@ def main(page: ft.Page):
             page.update()
             return
 
-        # Nettoyage (sensé etre nettoyé dans le io, mais pas fais pour csv et json)
+        # Kececé comme type ?
         first_value = loaded_data[0].get(field)
 
         # Bool ?
@@ -203,7 +200,7 @@ def main(page: ft.Page):
         current_data = loaded_data
         for filter in active_filters:
             try:
-                current_data = filter_field(
+                current_data = api.filter_field(
                     current_data,
                     filter["field"],
                     filter["op"],
@@ -360,7 +357,7 @@ def main(page: ft.Page):
 
         current_data = loaded_data
         for filter in active_filters:
-            current_data = filter_field(current_data, filter["field"], filter["op"], filter["value"])
+            current_data = api.filter_field(current_data, filter["field"], filter["op"], filter["value"])
 
         data_table.controls = [make_table(current_data)]
 

@@ -3,6 +3,6 @@ xml.etree.ElementTree
 pyyaml
 json
 csv
-# GUI
+# app
 flet
 

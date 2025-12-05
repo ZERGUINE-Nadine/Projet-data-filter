@@ -1,7 +1,5 @@
 import xml.etree.ElementTree as ET
-from . import utils_io
-from . import path
-
+from data_io.io import utils_io
 
 
 def load_xml(path:str)->list[dict]:

@@ -1,6 +1,5 @@
 import yaml
-from . import  utils_io
-
+from data_io.io import utils_io
 
 
 def load_yaml(path: str) -> list[dict]:
