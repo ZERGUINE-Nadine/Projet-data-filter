@@ -92,7 +92,7 @@ Projet-data-filter/
 ### Cloner le dépôt
 
 ```bash
-git clone https://github.com/<votre-utilisateur>/Projet-data-filter.git
+git clone https://github.com/ZERGUINE-Nadine/Projet-data-filter.git
 cd Projet-data-filter
 ```
 
