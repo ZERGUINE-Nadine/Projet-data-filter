@@ -277,91 +277,76 @@ def main(page: ft.Page):
     # ------------------------------- #
 
     def update_chart():
-      chart_container.controls.clear()
+        chart_container.content = None
 
-      if not loaded_data or not field_selector.value:
-        chart_container.controls.append(ft.Text("Aucun graphique à afficher"))
-        page.update()
-        return
+        if not loaded_data or not field_selector.value:
+            chart_container.content = ft.Text("Aucun graphique à afficher")
+            page.update()
+            return
 
-      values = [
-        item[field_selector.value]
-        for item in loaded_data
-        if isinstance(item.get(field_selector.value), (int, float))
-      ]
-
-      if chart_type_selector.value == "Bar":
-
-        bars = [
-          ft.BarChartGroup(
-            x=i,
-            bar_rods=[ft.BarChartRod(from_y=0, to_y=v, width=15)]
-          )
-          for i, v in enumerate(values)
+        values = [
+            item[field_selector.value]
+            for item in loaded_data
+            if isinstance(item.get(field_selector.value), (int, float))
         ]
 
-        chart = ft.BarChart(
-          bar_groups=bars,
-          border=ft.border.all(1, ft.Colors.GREY),
-          left_axis=ft.ChartAxis(),
-          bottom_axis=ft.ChartAxis(),
-        )
+        if not values:
+            chart_container.content = ft.Text("Aucun graphique à afficher")
+            page.update()
+            return
 
-      elif chart_type_selector.value == "Line":
 
-        points = [ft.LineChartDataPoint(i, v) for i, v in enumerate(values)]
+        x_ticks = [
+            ft.ChartAxisLabel(value=i, label=ft.Text(str(i), size=11))
+            for i in range(len(values))
+        ]
 
-        chart = ft.LineChart(
-          data_series=[
-            ft.LineChartData(
-              data_points=points,
-              curved=True,
-              color=ft.Colors.BLUE,
+        y_ticks = [
+            ft.ChartAxisLabel(value=i, label=ft.Text(str(i), size=11))
+            for i in range(int(min(values)), int(max(values)) + 1)
+        ]
+
+        # --- GRAPHIQUE ---
+        if chart_type_selector.value == "Bar":
+            bars = [
+                ft.BarChartGroup(
+                    x=i,
+                    bar_rods=[ft.BarChartRod(from_y=0, to_y=v, width=20)],
+                )
+                for i, v in enumerate(values)
+            ]
+
+            chart = ft.BarChart(
+                bar_groups=bars,
+                bottom_axis=ft.ChartAxis(labels=x_ticks),
+                left_axis=ft.ChartAxis(labels=y_ticks),
+                min_x=0,
+                max_x=len(values) - 1,
+                min_y=min(values),
+                max_y=max(values),
+                width=900,
+                height=400,
+                border=ft.border.all(1, ft.Colors.GREY),
             )
-          ],
-          left_axis=ft.ChartAxis(),
-          bottom_axis=ft.ChartAxis(),
-        )
 
-      chart_container.controls.append(chart)
-      page.update()
+        else:
+            points = [ft.LineChartDataPoint(i, v) for i, v in enumerate(values)]
 
-    # ------------------------------- #
-    # ------------ Front ------------ #
-    # ------------------------------- #
-
-    chart_type_selector = ft.Dropdown(
-      label="Type de graphique",
-      options=[
-        ft.dropdown.Option("Bar"),
-        ft.dropdown.Option("Line"),
-      ],
-      value="Bar",
-      on_change=lambda e: update_chart(),
-      width=200,
-      border_color="#43474e",
-    )
-
-    field_selector = ft.Dropdown(
-      label="Champ numérique",
-      options=[],
-      on_change=lambda e: update_chart(),
-      width=200,
-      border_color="#43474e",
-    )
-
-    chart_container = ft.Row(scroll=ft.ScrollMode.ALWAYS)
-
-    page_graphique = ft.Container(
-      padding=20,
-      content=ft.Column([
-        ft.Row([chart_type_selector, field_selector], spacing=20),
-        ft.Divider(),
-        chart_container
-      ])
-    )
+            chart = ft.LineChart(
+                data_series=[ft.LineChartData(data_points=points)],
+                bottom_axis=ft.ChartAxis(labels=x_ticks),
+                left_axis=ft.ChartAxis(labels=y_ticks),
+                min_x=0,
+                max_x=len(values) - 1,
+                min_y=min(values),
+                max_y=max(values),
+                width=900,
+                height=400,
+            )
 
 
+        chart_container.content = chart
+        page.update()
 
     # TODO : Pas fan du rendu + c'est pas encore fonctionnel
 
@@ -436,6 +421,36 @@ def main(page: ft.Page):
     # --------------------------------------------------------------- #
     # ----------------------- Page : Main --------------------------- #
     # --------------------------------------------------------------- #
+    # -------------------------------
+    # ------------ Front ------------
+    # -------------------------------
+
+    chart_container = ft.Container()
+
+    chart_type_selector = ft.Dropdown(
+        label="Type de graphique",
+        options=[ft.dropdown.Option("Bar"), ft.dropdown.Option("Line")],
+        width=200,
+        border_color="#43474e",
+        on_change=lambda e: update_chart(),
+    )
+
+    field_selector = ft.Dropdown(
+        label="Champ numérique",
+        options=[],
+        width=200,
+        border_color="#43474e",
+        on_change=lambda e: update_chart(),
+    )
+
+    page_graphique = ft.Container(
+        padding=20,
+        content=ft.Column([
+            ft.Row([chart_type_selector, field_selector], spacing=20),
+            ft.Divider(),
+            chart_container
+        ])
+    )
 
     pages = ft.Tabs(
         tabs=[
