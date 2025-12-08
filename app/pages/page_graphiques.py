@@ -4,7 +4,6 @@ from app.app_state import AppState
 
 def build_page_graphiques(page: ft.Page, state: AppState) -> ft.Control:
 
-
     def detect_numeric_fields(data):
         if not data:
             return []
@@ -13,16 +12,19 @@ def build_page_graphiques(page: ft.Page, state: AppState) -> ft.Control:
             if isinstance(v, (int, float))
         ]
 
-
     def update_chart(e=None):
+
+
         chart_container.controls.clear()
 
-        state.numeric_fields = detect_numeric_fields(state.loaded_data)
+        # Met à jour les champs numériques
+        numeric_fields = detect_numeric_fields(state.loaded_data)
         field_selector.options = [
             ft.dropdown.Option(f)
-            for f in state.numeric_fields
+            for f in numeric_fields
         ]
 
+        # Rien à afficher
         if not state.loaded_data or not field_selector.value:
             chart_container.controls.append(
                 ft.Text("Aucun graphique à afficher")
@@ -38,17 +40,19 @@ def build_page_graphiques(page: ft.Page, state: AppState) -> ft.Control:
 
         if not values:
             chart_container.controls.append(
-                ft.Text("Ce champ ne contient pas de valeurs numériques valides")
+                ft.Text("Aucune valeur numérique valide détectée")
             )
             page.update()
             return
 
-        # ----------- BAR CHART ----------- #
+        # Graphique Bar
         if chart_type_selector.value == "Bar":
             groups = [
                 ft.BarChartGroup(
                     x=i,
-                    bar_rods=[ft.BarChartRod(from_y=0, to_y=v, width=15)]
+                    bar_rods=[
+                        ft.BarChartRod(from_y=0, to_y=v, width=15, color=ft.colors.LIGHT_BLUE)
+                    ]
                 )
                 for i, v in enumerate(values)
             ]
@@ -60,7 +64,7 @@ def build_page_graphiques(page: ft.Page, state: AppState) -> ft.Control:
                 border=ft.border.all(1, ft.colors.GREY),
             )
 
-        # ----------- LINE CHART ----------- #
+        # Graphique Ligne
         elif chart_type_selector.value == "Line":
             points = [
                 ft.LineChartDataPoint(i, v)
@@ -73,7 +77,7 @@ def build_page_graphiques(page: ft.Page, state: AppState) -> ft.Control:
                         data_points=points,
                         curved=True,
                         stroke_width=3,
-                        color=ft.colors.BLUE,
+                        color=ft.colors.LIGHT_BLUE,
                     )
                 ],
                 left_axis=ft.ChartAxis(),
@@ -83,7 +87,7 @@ def build_page_graphiques(page: ft.Page, state: AppState) -> ft.Control:
         chart_container.controls.append(chart)
         page.update()
 
-
+    # UI ---------
 
     chart_type_selector = ft.Dropdown(
         label="Type de graphique",
@@ -92,8 +96,8 @@ def build_page_graphiques(page: ft.Page, state: AppState) -> ft.Control:
             ft.dropdown.Option("Line"),
         ],
         value="Bar",
-        width=200,
         on_change=update_chart,
+        width=200,
     )
 
     field_selector = ft.Dropdown(
@@ -104,7 +108,6 @@ def build_page_graphiques(page: ft.Page, state: AppState) -> ft.Control:
     )
 
     chart_container = ft.Column()
-
 
     page_graphique = ft.Container(
         padding=20,

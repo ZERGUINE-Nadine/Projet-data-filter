@@ -275,193 +275,217 @@ def main(page: ft.Page):
     # ------------------------------- #
     # ------------- Back ------------ #
     # ------------------------------- #
-
     def update_chart():
       chart_container.controls.clear()
+      chart_container.content = None
 
+    if not loaded_data or not field_selector.value:
+      chart_container.controls.append(ft.Text("Aucun graphique à afficher"))
+      page.update()
+      return
+
+    values = [
+      item[field_selector.value]
+      for item in loaded_data
+      if isinstance(item.get(field_selector.value), (int, float))
+    ]
+
+    if chart_type_selector.value == "Bar":
+
+      bars = [
+        ft.BarChartGroup(
+          x=i,
+          bar_rods=[ft.BarChartRod(from_y=0, to_y=v, width=15)]
+        )
+        for i, v in enumerate(values)
+      ]
       if not loaded_data or not field_selector.value:
-        chart_container.controls.append(ft.Text("Aucun graphique à afficher"))
+        chart_container.content = ft.Text("Aucun graphique à afficher")
         page.update()
         return
 
+      chart = ft.BarChart(
+        bar_groups=bars,
+        border=ft.border.all(1, ft.Colors.GREY),
+        left_axis=ft.ChartAxis(),
+        bottom_axis=ft.ChartAxis(),
+      )
       values = [
         item[field_selector.value]
         for item in loaded_data
         if isinstance(item.get(field_selector.value), (int, float))
       ]
 
-      if chart_type_selector.value == "Bar":
+    elif chart_type_selector.value == "Line":
+      if not values:
+        chart_container.content = ft.Text("Aucun graphique à afficher")
+        page.update()
+        return
 
-        bars = [
-          ft.BarChartGroup(
-            x=i,
-            bar_rods=[ft.BarChartRod(from_y=0, to_y=v, width=15)]
+      points = [ft.LineChartDataPoint(i, v) for i, v in enumerate(values)]
+
+      chart = ft.LineChart(
+        data_series=[
+          ft.LineChartData(
+            data_points=points,
+            curved=True,
+            color=ft.Colors.BLUE,
           )
-          for i, v in enumerate(values)
-        ]
+        ],
+        left_axis=ft.ChartAxis(),
+        bottom_axis=ft.ChartAxis(),
+      )
 
-        chart = ft.BarChart(
-          bar_groups=bars,
-          border=ft.border.all(1, ft.Colors.GREY),
-          left_axis=ft.ChartAxis(),
-          bottom_axis=ft.ChartAxis(),
-        )
-
-      elif chart_type_selector.value == "Line":
-
-        points = [ft.LineChartDataPoint(i, v) for i, v in enumerate(values)]
-
-        chart = ft.LineChart(
-          data_series=[
-            ft.LineChartData(
-              data_points=points,
-              curved=True,
-              color=ft.Colors.BLUE,
-            )
-          ],
-          left_axis=ft.ChartAxis(),
-          bottom_axis=ft.ChartAxis(),
-        )
-
-      chart_container.controls.append(chart)
-      page.update()
+    chart_container.controls.append(chart)
+    page.update()
 
     # ------------------------------- #
     # ------------ Front ------------ #
     # ------------------------------- #
+    x_ticks = [
+      ft.ChartAxisLabel(value=i, label=ft.Text(str(i), size=11))
+      for i in range(len(values))
+    ]
 
-    chart_type_selector = ft.Dropdown(
-      label="Type de graphique",
-      options=[
-        ft.dropdown.Option("Bar"),
-        ft.dropdown.Option("Line"),
-      ],
-      value="Bar",
-      on_change=lambda e: update_chart(),
-      width=200,
-      border_color="#43474e",
+
+chart_type_selector = ft.Dropdown(
+  label="Type de graphique",
+  options=[
+    ft.dropdown.Option("Bar"),
+    ft.dropdown.Option("Line"),
+  ],
+  value="Bar",
+  on_change=lambda e: update_chart(),
+  width=200,
+  border_color="#43474e",
+)
+y_ticks = [
+  ft.ChartAxisLabel(value=i, label=ft.Text(str(i), size=11))
+  for i in range(int(min(values)), int(max(values)) + 1)
+]
+
+field_selector = ft.Dropdown(
+  label="Champ numérique",
+  options=[],
+  on_change=lambda e: update_chart(),
+  width=200,
+  border_color="#43474e",
+)
+# --- GRAPHIQUE ---
+if chart_type_selector.value == "Bar":
+  bars = [
+    ft.BarChartGroup(
+      x=i,
+      bar_rods=[ft.BarChartRod(from_y=0, to_y=v, width=20)],
     )
+    for i, v in enumerate(values)
+  ]
 
-    field_selector = ft.Dropdown(
-      label="Champ numérique",
-      options=[],
-      on_change=lambda e: update_chart(),
-      width=200,
-      border_color="#43474e",
-    )
+chart_container = ft.Row(scroll=ft.ScrollMode.ALWAYS)
+chart = ft.BarChart(
+  bar_groups=bars,
+  bottom_axis=ft.ChartAxis(labels=x_ticks),
+  left_axis=ft.ChartAxis(labels=y_ticks),
+  min_x=0,
+  max_x=len(values) - 1,
+  min_y=min(values),
+  max_y=max(values),
+  width=900,
+  height=400,
+  border=ft.border.all(1, ft.Colors.GREY),
+)
 
-    chart_container = ft.Row(scroll=ft.ScrollMode.ALWAYS)
+page_graphique = ft.Container(
+  padding=20,
+  content=ft.Column([
+    ft.Row([chart_type_selector, field_selector], spacing=20),
+    ft.Divider(),
+    chart_container
+  ])
+)
+else:
+points = [ft.LineChartDataPoint(i, v) for i, v in enumerate(values)]
 
-    page_graphique = ft.Container(
-      padding=20,
-      content=ft.Column([
-        ft.Row([chart_type_selector, field_selector], spacing=20),
-        ft.Divider(),
-        chart_container
-      ])
-    )
+chart = ft.LineChart(
+  data_series=[ft.LineChartData(data_points=points)],
+  bottom_axis=ft.ChartAxis(labels=x_ticks),
+  left_axis=ft.ChartAxis(labels=y_ticks),
+  min_x=0,
+  max_x=len(values) - 1,
+  min_y=min(values),
+  max_y=max(values),
+  width=900,
+  height=400,
+)
 
-
-
-    # TODO : Pas fan du rendu + c'est pas encore fonctionnel
-
-    format_selector = ft.Dropdown(
-        label="Format d'export",
-        options=[
-            ft.dropdown.Option("csv"),
-            ft.dropdown.Option("json"),
-            ft.dropdown.Option("xml"),
-            ft.dropdown.Option("yaml"),
-        ],
-        width = 150,
-        border_color="#43474e",
-    )
-
-    # BTN
-
-    upload_btn = ft.ElevatedButton(
-        width =90,
-        height=90,
-        content=ft.Column(
-            [
-                ft.Icon(ft.Icons.UPLOAD_FILE, size=28),
-                ft.Text("Importer", size=14, weight=ft.FontWeight.BOLD),
-            ],
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            alignment=ft.MainAxisAlignment.CENTER,
-            spacing=4,
-        ),
-        style=ft.ButtonStyle(
-            padding=0,
-            shape=ft.RoundedRectangleBorder(radius=8),
-        ),
-        on_click=lambda e: print("Import"),
-    )
-
-    download_btn = ft.ElevatedButton(
-        width =90,
-        height=90,
-        content=ft.Column(
-            [
-                ft.Icon(ft.Icons.DOWNLOAD, size=28),
-                ft.Text("Exporter", size=14, weight=ft.FontWeight.BOLD),
-            ],
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            alignment=ft.MainAxisAlignment.CENTER,
-            spacing=4,
-        ),
-        style=ft.ButtonStyle(
-            padding=0,
-            shape=ft.RoundedRectangleBorder(radius=8),
-        ),
-        on_click=lambda e: print("Export"),
-    )
-
-    page_convertions = ft.Container(
-        padding=20,
-        content=ft.Row(
-            [
-                upload_btn,
-                ft.Icon(ft.Icons.ARROW_RIGHT_ALT),
-                format_selector,
-                ft.Icon(ft.Icons.ARROW_RIGHT_ALT),
-                download_btn,
-            ],
-            alignment=ft.MainAxisAlignment.CENTER,
-            vertical_alignment=ft.CrossAxisAlignment.CENTER,
-            spacing=40,
-        ),
-    )
-
-    # --------------------------------------------------------------- #
-    # ----------------------- Page : Main --------------------------- #
-    # --------------------------------------------------------------- #
-
-    pages = ft.Tabs(
-        tabs=[
-            ft.Tab(text="Données",      icon=ft.Icons.TABLE_CHART, content=page_donnees),
-            ft.Tab(text="Statistiques", icon=ft.Icons.QUERY_STATS, content=page_statistiques),
-            ft.Tab(text="Graphiques",   icon=ft.Icons.SSID_CHART,  content=page_graphique),
-            ft.Tab(text="Convertions",  icon=ft.Icons.FILE_COPY,   content=page_convertions),
-        ],
-    )
+chart_container.content = chart
+page.update()
 
 
-    main = ft.Row([
-            sidebar,
-            ft.VerticalDivider(thickness=2),
-            ft.Container(
-                expand=True,
-                alignment=ft.alignment.top_center,
-                content=pages,
-            )],
-        expand=True,
-        spacing=20,
-    )
+# TODO : Pas fan du rendu + c'est pas encore fonctionnel
 
-    # Layout global
-    page.add(main)
+@ @-436
+
+, 6 + 421, 36 @ @
+
+
+def update_chart():
+  # --------------------------------------------------------------- #
+  # ----------------------- Page : Main --------------------------- #
+  # --------------------------------------------------------------- #
+  # -------------------------------
+  # ------------ Front ------------
+  # -------------------------------
+
+  chart_container = ft.Container()
+
+  chart_type_selector = ft.Dropdown(
+    label="Type de graphique",
+    options=[ft.dropdown.Option("Bar"), ft.dropdown.Option("Line")],
+    width=200,
+    border_color="#43474e",
+    on_change=lambda e: update_chart(),
+  )
+
+  field_selector = ft.Dropdown(
+    label="Champ numérique",
+    options=[],
+    width=200,
+    border_color="#43474e",
+    on_change=lambda e: update_chart(),
+  )
+
+  page_graphique = ft.Container(
+    padding=20,
+    content=ft.Column([
+      ft.Row([chart_type_selector, field_selector], spacing=20),
+      ft.Divider(),
+      chart_container
+    ])
+  )
+
+  pages = ft.Tabs(
+    tabs=[
+      ft.Tab(text="Données", icon=ft.Icons.TABLE_CHART, content=page_donnees),
+      ft.Tab(text="Statistiques", icon=ft.Icons.QUERY_STATS, content=page_statistiques),
+      ft.Tab(text="Graphiques", icon=ft.Icons.SSID_CHART, content=page_graphique),
+      ft.Tab(text="Convertions", icon=ft.Icons.FILE_COPY, content=page_convertions),
+    ],
+  )
+  main = ft.Row([
+    sidebar,
+    ft.VerticalDivider(thickness=2),
+    ft.Container(
+      expand=True,
+      alignment=ft.alignment.top_center,
+      content=pages,
+    )],
+    expand=True,
+    spacing=20,
+  )
+  # Layout global
+  page.add(main)
 
 
 if __name__ == "__main__":
-    ft.app(target=main)
+  ft.app(target=main)
